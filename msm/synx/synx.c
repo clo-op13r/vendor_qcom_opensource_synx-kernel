@@ -1328,10 +1328,13 @@ int synx_internal_merge(struct synx_session *session,
 					dprintk(SYNX_ERR,
 						"[sess :%llu] invalid child handle %u\n",
 						client->id, h_child_list[i]);
+					synx_util_release_handle(synx_data_child);
 					continue;
 				}
 				mutex_lock(&synx_obj_child->obj_lock);
-				if (synx_obj->status == SYNX_STATE_ACTIVE)
+				rc = SYNX_SUCCESS;
+				if (synx_util_get_object_status(synx_obj_child) ==
+					SYNX_STATE_ACTIVE)
 					rc = synx_native_signal_fence(synx_obj_child, status);
 				mutex_unlock(&synx_obj_child->obj_lock);
 				if (rc != SYNX_SUCCESS)
